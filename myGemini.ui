@@ -1,142 +1,334 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<ui version="4.0">
- <class>MainWindow</class>
- <widget class="QMainWindow" name="MainWindow">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>600</width>
-    <height>500</height>
-   </rect>
-  </property>
-  <property name="windowTitle">
-   <string>Gemini Chat (Qt6/PySide6)</string>
-  </property>
-  <widget class="QWidget" name="centralwidget">
-   <layout class="QVBoxLayout" name="verticalLayout">
-    <property name="spacing">
-     <number>10</number>
-    </property>
-    <item>
-     <widget class="QScrollArea" name="scrollArea">
-      <property name="widgetResizable">
-       <bool>true</bool>
-      </property>
-      <property name="styleSheet">
-       <string notr="true">QScrollArea { border: 1px solid #ddd; border-radius: 5px; background-color: white; }</string>
-      </property>
-      <widget class="QWidget" name="scrollAreaWidgetContents">
-       <property name="geometry">
-        <rect>
-         <x>0</x>
-         <y>0</y>
-         <width>578</width>
-         <height>417</height>
-        </rect>
-       </property>
-       <layout class="QVBoxLayout" name="verticalLayout_2">
-        <item>
-         <widget class="QLabel" name="lblAnswer">
-          <property name="objectName">
-           <string>lblAnswer</string>
-          </property>
-          <property name="text">
-           <string>안녕하세요! 궁금한 점을 입력하고 '전송' 버튼을 눌러주세요.</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-          </property>
-          <property name="wordWrap">
-           <bool>true</bool>
-          </property>
-          <property name="styleSheet">
-           <string notr="true">padding: 10px;</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <spacer name="verticalSpacer">
-          <property name="orientation">
-           <enum>Qt::Vertical</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>20</width>
-            <height>40</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-       </layout>
-      </widget>
-     </widget>
-    </item>
-    <item>
-     <layout class="QHBoxLayout" name="horizontalLayout">
-      <property name="spacing">
-       <number>6</number>
-      </property>
-      <item>
-       <widget class="QLineEdit" name="lineEditMyQuestion">
-        <property name="objectName">
-         <string>lineEditMyQuestion</string>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>40</height>
-         </size>
-        </property>
-        <property name="placeholderText">
-         <string>여기에 질문을 입력하세요...</string>
-        </property>
-        <property name="styleSheet">
-         <string notr="true">padding: 5px; border: 1px solid #ccc; border-radius: 5px;</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="btnSend">
-        <property name="objectName">
-         <string>btnSend</string>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>80</width>
-          <height>40</height>
-         </size>
-        </property>
-        <property name="toolTip">
-         <string>질문 전송</string>
-        </property>
-        <property name="styleSheet">
-         <string notr="true">
-            QPushButton {
-                background-color: #4CAF50; 
-                color: white; 
-                border-radius: 5px; 
-                font-weight: bold;
-                padding: 5px 10px;
-            }
-            QPushButton:hover {
-                background-color: #45a049;
-            }
-            QPushButton:disabled {
-                background-color: #cccccc;
-            }
-         </string>
-        </property>
-        <property name="text">
-         <string>전송</string>
-        </property>
-       </widget>
-      </item>
-     </layout>
-    </item>
-   </layout>
-  </widget>
- </widget>
- <resources/>
- <connections/>
-</ui>
+import os
+import sys
+from dotenv import load_dotenv
+
+# MySQL 라이브러리 추가
+import pymysql
+from datetime import datetime 
+
+# PySide6 라이브러리 임포트
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+                            QMetaObject, QObject, QPoint, QRect,
+                            QSize, QTime, QUrl, Qt, QThread, Signal) # QThread, Signal 추가
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+                            QFont, QFontDatabase, QGradient, QIcon,
+                            QImage, QKeySequence, QLinearGradient, QPainter,
+                            QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QLineEdit,
+                            QMainWindow, QPushButton, QScrollArea, QSizePolicy,
+                            QSpacerItem, QVBoxLayout, QWidget, QMessageBox)
+
+# Google GenAI SDK
+from google import genai
+from google.generativeai.errors import APIError
+
+# ----------------------------------------------------
+# 1. Qt Designer에서 변환된 UI 클래스 (Ui_MainWindow)
+# ----------------------------------------------------
+# (이 부분은 사용자님의 원본 코드와 동일하게 유지됩니다.)
+class Ui_MainWindow(object):
+    def setupUi(self, MainWindow):
+        if not MainWindow.objectName():
+            MainWindow.setObjectName(u"MainWindow")
+        MainWindow.resize(600, 500)
+        self.centralwidget = QWidget(MainWindow)
+        self.centralwidget.setObjectName(u"centralwidget")
+        self.centralwidget.setStyleSheet(u"background-color: #f0f0f0;")
+        
+        self.verticalLayout = QVBoxLayout(self.centralwidget)
+        self.verticalLayout.setSpacing(10)
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(15, 15, 15, 15)
+        
+        self.scrollArea = QScrollArea(self.centralwidget)
+        self.scrollArea.setObjectName(u"scrollArea")
+        self.scrollArea.setWidgetResizable(True)
+        self.scrollArea.setStyleSheet(u"QScrollArea { border: 1px solid #d0d0d0; border-radius: 8px; background-color: white; }")
+        
+        self.scrollAreaWidgetContents = QWidget()
+        self.scrollAreaWidgetContents.setObjectName(u"scrollAreaWidgetContents")
+        
+        self.verticalLayout_2 = QVBoxLayout(self.scrollAreaWidgetContents)
+        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.verticalLayout_2.setContentsMargins(15, 15, 15, 15)
+        
+        self.lblAnswer = QLabel(self.scrollAreaWidgetContents)
+        self.lblAnswer.setObjectName(u"lblAnswer")
+        self.lblAnswer.setTextFormat(Qt.RichText)
+        self.lblAnswer.setAlignment(Qt.AlignLeading | Qt.AlignLeft | Qt.AlignTop)
+        self.lblAnswer.setWordWrap(True)
+        self.lblAnswer.setStyleSheet(u"font-size: 14px; color: #333; padding: 0;") 
+
+        self.verticalLayout_2.addWidget(self.lblAnswer)
+
+        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.verticalLayout_2.addItem(self.verticalSpacer)
+
+        self.scrollArea.setWidget(self.scrollAreaWidgetContents)
+        self.verticalLayout.addWidget(self.scrollArea)
+
+        # Input and Send Button Layout
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setSpacing(10)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        
+        self.lineEditMyQuestion = QLineEdit(self.centralwidget)
+        self.lineEditMyQuestion.setObjectName(u"lineEditMyQuestion")
+        self.lineEditMyQuestion.setMinimumSize(QSize(0, 45))
+        self.lineEditMyQuestion.setStyleSheet(u"padding: 10px; border: 1px solid #aaa; border-radius: 22px; background-color: white;")
+
+        self.horizontalLayout.addWidget(self.lineEditMyQuestion)
+
+        self.btnSend = QPushButton(self.centralwidget)
+        self.btnSend.setObjectName(u"btnSend")
+        self.btnSend.setMinimumSize(QSize(80, 45))
+        self.btnSend.setToolTip(QCoreApplication.translate("MainWindow", u"질문 전송", None))
+        self.btnSend.setStyleSheet(u"QPushButton {background-color: #1a73e8; color: white; border-radius: 22px; font-weight: bold; font-size: 14px;} QPushButton:hover {background-color: #185abc;} QPushButton:disabled {background-color: #999999;}")
+        self.btnSend.setText(QCoreApplication.translate("MainWindow", u"전송", None))
+
+        self.horizontalLayout.addWidget(self.btnSend)
+        self.verticalLayout.addLayout(self.horizontalLayout)
+
+        MainWindow.setCentralWidget(self.centralwidget)
+        self.retranslateUi(MainWindow)
+        QMetaObject.connectSlotsByName(MainWindow)
+    # setupUi
+
+    def retranslateUi(self, MainWindow):
+        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Gemini Chat (Qt6/PySide6)", None))
+        self.lineEditMyQuestion.setPlaceholderText(QCoreApplication.translate("MainWindow", u"여기에 질문을 입력하세요...", None))
+        # retranslateUi
+
+# ----------------------------------------------------
+# 2. 메인 애플리케이션 로직 (UI 클래스 상속)
+# ----------------------------------------------------
+class GeminiChatApp(QMainWindow, Ui_MainWindow):
+    
+    # DB 연결 정보는 환경 변수에서 로드하거나, 안전하게 클래스 변수로 관리합니다.
+    # 이 부분은 당신의 환경에 맞게 .env 파일이나 다른 방식으로 관리하는 것을 권장합니다.
+    DB_HOST = 'bitnmeta2.synology.me'
+    DB_USER = 'iyrc'
+    DB_PASSWD = 'Dodan1004!'
+    DB_NAME = 'gemini_ai'
+    DB_PORT = 3307
+    DB_TABLE = 'chat_history' # ★ 실제 테이블 이름 확인
+
+    def __init__(self):
+        super().__init__()
+        
+        self.setupUi(self)
+        self.setWindowTitle("Gemini Chat (PySide6 - DB Integrated)")
+        
+        self.display_history = ""
+        self.initial_message = "새로운 Gemini 챗 세션입니다. 궁금한 점을 편하게 질문해 주세요."
+
+        # ----------------------------------------------------
+        # API 키 로드 및 클라이언트 설정
+        # ----------------------------------------------------
+        try:
+            load_dotenv()
+            API_KEY = os.getenv("GEMINI_API_KEY")
+            
+            if not API_KEY:
+                raise ValueError("GEMINI_API_KEY 환경 변수가 설정되지 않았습니다.")
+            
+            self.client = genai.Client(api_key=API_KEY)
+            self.api_key_set = True
+
+        except Exception as e:
+            error_msg = f"API 클라이언트 초기화 오류: {e}"
+            QMessageBox.critical(self, "API 오류", error_msg)
+            self.lblAnswer.setText(f"❌ {error_msg}")
+            self.btnSend.setEnabled(False)
+            self.api_key_set = False
+            return
+        
+        self.display_history = self._format_gemini_response(self.initial_message, is_initial=True)
+        self.lblAnswer.setText(self.display_history)
+
+        self.btnSend.clicked.connect(self.send_question)
+        self.lineEditMyQuestion.returnPressed.connect(self.send_question)
+        
+    def _format_user_message(self, text):
+        # (기존 _format_user_message와 동일)
+        safe_text = text.replace('<', '&lt;').replace('>', '&gt;')
+        return f"""
+        <div style="background-color: #e3f2fd; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #2196F3; color: #1565C0;">
+            <strong>🙋‍♂️ 나:</strong>
+            <p style="margin-top: 5px; margin-bottom: 0;">{safe_text}</p>
+        </div>
+        """
+
+    def _format_gemini_response(self, text, is_initial=False, is_db_answer=False):
+        """Gemini 응답을 HTML로 포맷합니다. DB 답변 여부 플래그 추가."""
+        formatted_text = text.replace('\n', '<br>') 
+        
+        # DB 답변인 경우, 출처를 명시합니다.
+        source_tag = "<br><em style='color: #4CAF50;'>[DB 기록 기반 답변]</em>" if is_db_answer else ""
+        
+        if is_initial:
+            return f"""
+            <div style="background-color: #f9f9f9; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #4CAF50; color: #333;">
+                <strong>✨ Gemini:</strong>
+                <p style="margin-top: 5px; margin-bottom: 0;">{formatted_text}{source_tag}</p>
+            </div>
+            """
+        
+        return f"""
+        <div style="background-color: #f3e5f5; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #9C27B0; color: #6A1B9A;">
+            <strong>✨ Gemini:</strong>
+            <p style="margin-top: 5px; margin-bottom: 0;">{formatted_text}{source_tag}</p>
+        </div>
+        """
+
+    # ----------------------------------------------------
+    # ★ 추가된 DB 기능 1: MySQL에서 답변 검색
+    # ----------------------------------------------------
+    def get_answer_from_mysql(self, question):
+        conn = None
+        try:
+            conn = pymysql.connect(
+                host=self.DB_HOST,
+                user=self.DB_USER,
+                passwd=self.DB_PASSWD,
+                db=self.DB_NAME,
+                charset='utf8',
+                port=self.DB_PORT,
+                cursorclass=pymysql.cursors.DictCursor
+            )
+            with conn.cursor() as cursor:
+                # 완벽하게 일치하는 질문을 찾습니다. (LIKE 대신 = 사용)
+                sql = f"SELECT answer FROM {self.DB_TABLE} WHERE question = %s ORDER BY created_at DESC LIMIT 1"
+                cursor.execute(sql, (question,))
+                result = cursor.fetchone()
+                
+                if result:
+                    print(f"✅ DB 검색 성공: 질문 일치")
+                    return result['answer']
+                return None
+
+        except Exception as e:
+            print(f"❌ MySQL 검색 실패: {e}")
+            return None
+        
+        finally:
+            if conn:
+                conn.close()
+
+    # ----------------------------------------------------
+    # ★ 추가된 DB 기능 2: MySQL에 질문-응답 저장
+    # ----------------------------------------------------
+    def save_to_mysql(self, question, answer):
+        conn = None
+        try:
+            current_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+            conn = pymysql.connect(
+                host=self.DB_HOST,
+                user=self.DB_USER,
+                passwd=self.DB_PASSWD,
+                db=self.DB_NAME,
+                charset='utf8',
+                port=self.DB_PORT,
+                cursorclass=pymysql.cursors.DictCursor
+            )
+
+            with conn.cursor() as cursor:
+                sql = f"INSERT INTO {self.DB_TABLE} (question, answer, created_at) VALUES (%s, %s, %s)"
+                cursor.execute(sql, (question, answer, current_time))
+            
+            conn.commit()
+            print(f"✅ MySQL 저장 성공: {current_time}")
+
+        except Exception as e:
+            print(f"❌ MySQL 저장 실패: {e}")
+        
+        finally:
+            if conn:
+                conn.close()
+
+    # ----------------------------------------------------
+    # ★ 수정된 메인 로직: DB 확인 -> API 호출 -> DB 저장
+    # ----------------------------------------------------
+    def send_question(self):
+        if not hasattr(self, 'client') or not self.api_key_set:
+            self.lblAnswer.setText("API 키 설정이 올바르지 않아 질문을 보낼 수 없습니다. 키를 확인하세요.")
+            return
+
+        user_question = self.lineEditMyQuestion.text().strip()
+        if not user_question:
+            return
+
+        # UI 업데이트 (사용자 질문 및 로딩 메시지)
+        self.display_history += self._format_user_message(user_question)
+        temp_loading_html = self.display_history + self._format_gemini_response("... 데이터베이스와 Gemini가 응답을 준비 중입니다 ...")
+        self.lblAnswer.setText(temp_loading_html) 
+        self.btnSend.setEnabled(False) 
+        self.lineEditMyQuestion.setEnabled(False)
+        QApplication.processEvents()
+
+        gemini_answer = None
+        
+        try:
+            # 1. DB에서 답변 검색
+            db_answer = self.get_answer_from_mysql(user_question)
+
+            if db_answer:
+                # 2. DB에 답변이 있을 경우, DB 답변 사용
+                final_answer = db_answer
+                is_db_answer = True
+            else:
+                # 3. DB에 답변이 없을 경우, Gemini API 호출
+                response = self.client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=user_question
+                )
+                final_answer = response.text
+                is_db_answer = False
+                
+                # 4. API로 얻은 답변을 DB에 저장 (비동기로 실행하지 않아 UI가 잠시 멈출 수 있음)
+                self.save_to_mysql(user_question, final_answer)
+
+            # 5. UI 최종 업데이트
+            self.display_history = self.display_history.replace(
+                self._format_gemini_response("... 데이터베이스와 Gemini가 응답을 준비 중입니다 ..."),
+                self._format_gemini_response(final_answer, is_db_answer=is_db_answer)
+            )
+            self.lblAnswer.setText(self.display_history)
+
+        except APIError as api_e:
+            error_message = f"Gemini API 호출 오류: {api_e}"
+            QMessageBox.critical(self, "API 호출 오류", error_message)
+            self._handle_error_ui(user_question, error_message)
+            
+        except Exception as e:
+            error_message = f"처리 중 일반 오류 발생: {e}"
+            QMessageBox.critical(self, "처리 오류", error_message)
+            self._handle_error_ui(user_question, error_message)
+            
+        finally:
+            self.lineEditMyQuestion.clear()
+            self.btnSend.setEnabled(True)
+            self.lineEditMyQuestion.setEnabled(True)
+            QApplication.processEvents()
+            self.scrollArea.verticalScrollBar().setValue(self.scrollArea.verticalScrollBar().maximum())
+
+    def _handle_error_ui(self, user_question, error_message):
+        """오류 발생 시 UI를 복구하고 오류 메시지를 표시합니다."""
+        error_html = self._format_gemini_response(f"❌ 오류: {error_message}")
+        temp_loading_message = self._format_gemini_response("... 데이터베이스와 Gemini가 응답을 준비 중입니다 ...")
+        
+        # 로딩 메시지를 오류 메시지로 대체
+        if temp_loading_message in self.display_history:
+             self.display_history = self.display_history.replace(temp_loading_message, error_html)
+        else:
+             self.display_history += error_html # 로딩 메시지가 대체되지 않은 경우 추가
+             
+        self.lblAnswer.setText(self.display_history)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = GeminiChatApp()
+    window.show()
+    sys.exit(app.exec())
